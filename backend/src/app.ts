@@ -9,6 +9,14 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+app.get("/", (_req: Request, res: Response) => {
+  res.status(200).json({
+    name: "Event Ticket Booking API",
+    status: "ok",
+    endpoints: ["/api/health", "/api/auth", "/api/events"],
+  });
+});
+
 app.get("/api/health", (_req: Request, res: Response) => {
   res.status(200).json({ status: "ok" });
 });
