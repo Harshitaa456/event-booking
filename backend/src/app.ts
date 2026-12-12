@@ -2,6 +2,7 @@ import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
 import { AppError } from "./lib/errors";
 import authRouter from "./routes/auth";
+import eventsRouter from "./routes/events";
 
 const app = express();
 
@@ -13,6 +14,7 @@ app.get("/api/health", (_req: Request, res: Response) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/events", eventsRouter);
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: "Route not found" });

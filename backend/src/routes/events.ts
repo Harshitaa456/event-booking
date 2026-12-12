@@ -1,0 +1,134 @@
+import { Router, Request, Response } from "express";
+import { z } from "zod";
+import prisma from "../lib/prisma";
+import { parseBody } from "../lib/validate";
+import { authenticate, requireAdmin } from "../middleware/auth";
+
+const router = Router();
+
+const createEventSchema = z.object({
+  title: z.string().trim().min(1, "Title is required"),
+  description: z.string().trim().min(1, "Description is required"),
+  venue: z.string().trim().min(1, "Venue is required"),
+  category: z.string().trim().min(1, "Category is required"),
+  date: z.coerce.date({ message: "Valid event date is required" }),
+  price: z.number().min(0, "Price must be non-negative"),
+  totalSeats: z.number().int().min(1, "Total seats must be at least 1"),
+});
+
+const updateEventSchema = createEventSchema.partial().refine(
+  (data) => Object.keys(data).length > 0,
+  { message: "At least one field must be provided for update" }
+);
+
+router.get("/", async (req: Request, res: Response): Promise<void> => {
+  const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+  const category = typeof req.query.category === "string" ? req.query.category.trim() : "";
+
+  const events = await prisma.event.findMany({
+    where: {
+      ...(category ? { category } : {}),
+      ...(search
+        ? {
+            OR: [
+              { title: { contains: search } },
+              { description: { contains: search } },
+              { venue: { contains: search } },
+            ],
+          }
+        : {}),
+    },
+    orderBy: { date: "asc" },
+  });
+
+  res.status(200).json({ events });
+});
+
+router.get("/:id", async (req: Request, res: Response): Promise<void> => {
+  const eventId = String(req.params.id);
+  const event = await prisma.event.findUnique({ where: { id: eventId } });
+
+  if (!event) {
+    res.status(404).json({ error: "Event not found" });
+    return;
+  }
+
+  res.status(200).json({ event });
+});
+
+router.post(
+  "/",
+  authenticate,
+  requireAdmin,
+  async (req: Request, res: Response): Promise<void> => {
+    const input = parseBody(createEventSchema, req.body, res);
+    if (!input) return;
+
+    const event = await prisma.event.create({
+      data: {
+        ...input,
+        availableSeats: input.totalSeats,
+      },
+    });
+
+    res.status(201).json({ event });
+  }
+);
+
+router.patch(
+  "/:id",
+  authenticate,
+  requireAdmin,
+  async (req: Request, res: Response): Promise<void> => {
+    const input = parseBody(updateEventSchema, req.body, res);
+    if (!input) return;
+
+    const eventId = String(req.params.id);
+    const existing = await prisma.event.findUnique({ where: { id: eventId } });
+    if (!existing) {
+      res.status(404).json({ error: "Event not found" });
+      return;
+    }
+
+    let nextAvailableSeats = existing.availableSeats;
+    if (input.totalSeats !== undefined) {
+      const bookedSeats = existing.totalSeats - existing.availableSeats;
+      if (input.totalSeats < bookedSeats) {
+        res.status(400).json({
+          error: `Total seats cannot be less than already booked seats (${bookedSeats})`,
+        });
+        return;
+      }
+      nextAvailableSeats = input.totalSeats - bookedSeats;
+    }
+
+    const event = await prisma.event.update({
+      where: { id: eventId },
+      data: {
+        ...input,
+        availableSeats: nextAvailableSeats,
+      },
+    });
+
+    res.status(200).json({ event });
+  }
+);
+
+router.delete(
+  "/:id",
+  authenticate,
+  requireAdmin,
+  async (req: Request, res: Response): Promise<void> => {
+    const eventId = String(req.params.id);
+    const existing = await prisma.event.findUnique({ where: { id: eventId } });
+    if (!existing) {
+      res.status(404).json({ error: "Event not found" });
+      return;
+    }
+
+    await prisma.event.delete({ where: { id: eventId } });
+    res.status(200).json({ message: "Event deleted" });
+  }
+);
+
+export default router;
