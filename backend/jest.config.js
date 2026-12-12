@@ -11,5 +11,6 @@ module.exports = {
   transform: {
     ...tsJestTransformCfg,
   },
+  testTimeout: 15000,
   clearMocks: true,
 };

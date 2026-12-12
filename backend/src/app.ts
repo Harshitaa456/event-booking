@@ -3,6 +3,7 @@ import cors from "cors";
 import { AppError } from "./lib/errors";
 import authRouter from "./routes/auth";
 import eventsRouter from "./routes/events";
+import bookingsRouter from "./routes/bookings";
 
 const app = express();
 
@@ -13,7 +14,7 @@ app.get("/", (_req: Request, res: Response) => {
   res.status(200).json({
     name: "Event Ticket Booking API",
     status: "ok",
-    endpoints: ["/api/health", "/api/auth", "/api/events"],
+    endpoints: ["/api/health", "/api/auth", "/api/events", "/api/bookings"],
   });
 });
 
@@ -23,6 +24,7 @@ app.get("/api/health", (_req: Request, res: Response) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/events", eventsRouter);
+app.use("/api/bookings", bookingsRouter);
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: "Route not found" });
