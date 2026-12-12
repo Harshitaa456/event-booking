@@ -4,7 +4,12 @@ node_modules/
 !.env.example
 dist/
 coverage/
+generated/
 *.db
 *.db-journal
 *.db-shm
 *.db-wal
+.claude/
+.windsurf/
+.agents/
+skills-lock.json
