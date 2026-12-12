@@ -1,5 +1,6 @@
 import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
+import { AppError } from "./lib/errors";
 import authRouter from "./routes/auth";
 
 const app = express();
@@ -18,6 +19,10 @@ app.use((_req: Request, res: Response) => {
 });
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof AppError) {
+    res.status(err.statusCode).json({ error: err.message });
+    return;
+  }
   console.error(err);
   res.status(500).json({ error: "Internal server error" });
 });
