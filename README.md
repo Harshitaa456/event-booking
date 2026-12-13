@@ -27,10 +27,25 @@ Frontend (in the frontend folder):
     npm run dev
 
 ## Screenshots
-![Login](screenshots/login.png)
-![Register](screenshots/register.png)
-![Events](screenshots/events.png)
-![My Bookings](screenshots/bookings.png)
+![Login]
+
+<img width="1600" height="687" alt="signin" src="https://github.com/user-attachments/assets/2e400f3f-a404-4928-8054-dd6ba3e2128f" />
+
+
+![Register]
+
+<img width="1600" height="669" alt="register" src="https://github.com/user-attachments/assets/76f1b1e0-14ec-474b-9bc1-cb4897a97d48" />
+
+
+
+![Events]
+
+<img width="1600" height="670" alt="events" src="https://github.com/user-attachments/assets/951fb95f-419a-46d2-85e8-79be671f4cad" />
+
+![My Bookings]
+
+<img width="1600" height="696" alt="booking" src="https://github.com/user-attachments/assets/4095fca2-8108-42cb-b1a0-23fdb8c495a2" />
+
 
 ## Test Report
 (paste the output of npm test here)
